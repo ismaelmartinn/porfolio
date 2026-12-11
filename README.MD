@@ -1,115 +1,207 @@
-# Portfolio Personal
+<div align="center">
 
-Portfolio personal desarrollado para mostrar mis proyectos, conocimientos y evolución como desarrollador web.
+<img src="frontend/img/favicon.svg" alt="" width="88">
 
-El proyecto combina un frontend construido con tecnologías web estándar y una API REST propia que permite gestionar dinámicamente la información de los proyectos y las tecnologías utilizadas.
+<h1>Ismael Martín · Portfolio</h1>
 
-**Demo:** [ismartin.com](https://ismartin.com/)
+<p>Mi web personal: quién soy, qué sé hacer y los proyectos que he construido.<br>Frontend estático y una API REST propia que sirve los proyectos desde PostgreSQL.</p>
 
-## Objetivo
+<p>
+  <img src="https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white" alt="HTML5">
+  <img src="https://img.shields.io/badge/CSS3-1572B6?logo=css&logoColor=white" alt="CSS3">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Bootstrap-7952B3?logo=bootstrap&logoColor=white" alt="Bootstrap">
+  <img src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white" alt="Express 5">
+  <img src="https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white" alt="Prisma 7">
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
+</p>
 
-- Mostrar mis proyectos de forma clara y organizada.
-- Presentar las tecnologías y conocimientos adquiridos.
-- Servir como carta de presentación profesional.
-- Aplicar conocimientos de frontend, backend, APIs REST y bases de datos en un proyecto real.
+<p>
+  <a href="https://ismartin.com"><strong>Ver la web</strong></a> ·
+  <a href="#api">API</a> ·
+  <a href="#desarrollo-local">Desarrollo local</a>
+</p>
 
-## Tecnologías
+</div>
 
-### Frontend
+---
 
-- HTML5
-- CSS3
-- JavaScript
-- Bootstrap
+## Índice
 
-### Backend
+- [Qué incluye](#qué-incluye)
+- [Arquitectura](#arquitectura)
+- [Stack](#stack)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [API](#api)
+- [Seguridad](#seguridad)
+- [Desarrollo local](#desarrollo-local)
+- [Despliegue](#despliegue)
+- [Contacto](#contacto)
 
-- Node.js
-- Express
-- JavaScript (ES Modules)
-- Prisma ORM
-- PostgreSQL
-- Zod
-- Helmet
-- express-rate-limit
+## Qué incluye
 
-### Servicios externos
-
-- **Web3Forms:** gestión del formulario de contacto.
-
-## Características
-
-- Diseño responsive.
-- Modo oscuro.
-- Formulario de contacto mediante Web3Forms.
-- API REST propia para consultar proyectos y tecnologías.
-- Persistencia de datos mediante PostgreSQL.
-- Gestión de la base de datos con Prisma ORM.
-- Validación de datos en los endpoints de escritura.
-- Protección de las rutas de escritura mediante una clave de autorización.
-- Limitación de peticiones y cabeceras HTTP de seguridad.
+- **Proyectos dinámicos.** La sección de proyectos no está escrita a mano en el HTML: se carga desde la API, con sus tecnologías, estado (en desarrollo, terminado, archivado), categoría y los destacados primero.
+- **Modo oscuro** que respeta la preferencia del sistema la primera vez y recuerda tu elección.
+- **Diseño responsive** con menú adaptado a móvil.
+- **Formulario de contacto** funcional mediante [Web3Forms](https://web3forms.com), sin servidor de correo propio.
+- **SEO básico:** `sitemap.xml`, `robots.txt` y metadatos en cada página.
 
 ## Arquitectura
 
-El proyecto se organiza en tres componentes principales:
-
-```text
-Portfolio/
-├── frontend/
-├── backend/
+```mermaid
+flowchart LR
+    U([Visitante]) --> F["Frontend<br/>GitHub Pages<br/>ismartin.com"]
+    F -- "fetch /api/proyectos" --> A["API REST<br/>Express<br/>porfolio-api.ismartin.com"]
+    A -- Prisma --> D[(PostgreSQL)]
+    F -- formulario --> W[Web3Forms]
 ```
 
-El frontend consume la API del backend para obtener los proyectos y las tecnologías asociadas.
+El frontend es estático y se publica en GitHub Pages. Al cargar la página pide los proyectos a la API, que vive en en mi VPS y lee de PostgreSQL a través de Prisma.
 
-El backend utiliza Express para exponer los endpoints y Prisma ORM para acceder a PostgreSQL.
+## Stack
 
-## API REST
+| Parte                      | Tecnologías                                          |
+| -------------------------- | ---------------------------------------------------- |
+| **Frontend**               | HTML5, CSS3, JavaScript (vanilla), Bootstrap         |
+| **Backend**                | Node.js 22, Express 5, JavaScript (ES Modules)       |
+| **Base de datos**          | PostgreSQL con Prisma 7                              |
+| **Validación y seguridad** | Zod, Helmet, express-rate-limit                      |
+| **Infraestructura**        | GitHub Pages + GitHub Actions (frontend) · VPS (API) |
+| **Servicios**              | Web3Forms (formulario de contacto)                   |
 
-| Método | Endpoint           | Descripción                                 |
-| ------ | ------------------ | ------------------------------------------- |
-| `GET`  | `/api/proyectos`   | Consulta los proyectos.                     |
-| `GET`  | `/api/tecnologias` | Consulta las tecnologías.                   |
-| `POST` | `/api/proyectos`   | Crea un proyecto. Requiere autorización.    |
-| `POST` | `/api/tecnologias` | Crea una tecnología. Requiere autorización. |
+## Estructura del proyecto
 
-Las rutas de escritura requieren una clave de autorización y validan los datos recibidos antes de guardarlos en la base de datos.
+```text
+porfolio/
+├── .github/workflows/
+│   └── deploy.yml               # Publica frontend/ en GitHub Pages en cada push a main
+├── frontend/
+│   ├── index.html               # Inicio, sobre mí y proyectos
+│   ├── contacto.html            # Formulario de contacto
+│   ├── css/                     # Un archivo por sección
+│   ├── js/
+│   │   ├── add_proyectos.js     # Pide los proyectos a la API y los pinta
+│   │   ├── darkmode.js
+│   │   ├── responsiveMenu.js
+│   │   └── form.js              # Envío del formulario a Web3Forms
+│   ├── img/
+│   ├── sitemap.xml
+│   └── robots.txt
+└── backend/
+    ├── Dockerfile               # Build multi-stage con Node 22
+    ├── prisma/
+    │   ├── schema.prisma        # Proyecto, Tecnologia y ProyectoImagen
+    │   └── migrations/
+    └── src/
+        ├── index.js             # Servidor, CORS, Helmet y rate limit
+        ├── routes/              # /api/proyectos y /api/tecnologias
+        ├── schemas/             # Validación con Zod
+        └── middleware/          # Clave de escritura y límites de peticiones
+```
+
+## API
+
+URL base en producción: `https://porfolio-api.ismartin.com/api`
+
+| Método   | Ruta               | Descripción                             | Auth |
+| -------- | ------------------ | --------------------------------------- | :--: |
+| `GET`    | `/proyectos`       | Lista los proyectos con sus tecnologías |  —   |
+| `POST`   | `/proyectos`       | Crea un proyecto                        |  🔑  |
+| `PUT`    | `/proyectos/:id`   | Actualiza un proyecto                   |  🔑  |
+| `DELETE` | `/proyectos/:id`   | Borra un proyecto                       |  🔑  |
+| `GET`    | `/tecnologias`     | Lista las tecnologías                   |  —   |
+| `POST`   | `/tecnologias`     | Crea una tecnología                     |  🔑  |
+| `PUT`    | `/tecnologias/:id` | Actualiza una tecnología                |  🔑  |
+| `DELETE` | `/tecnologias/:id` | Borra una tecnología                    |  🔑  |
+
+🔑 Las rutas de escritura necesitan la cabecera `Authorization: Bearer <API_WRITE_KEY>`.
+
+<details>
+<summary><strong>Ejemplo de proyecto</strong></summary>
+
+```json
+{
+  "id": 1,
+  "nombre": "Recurrent",
+  "descripcion": "App para gestionar suscripciones y ver cuánto gastas al mes y al año.",
+  "slug": "recurrent",
+  "web_url": null,
+  "github": "https://github.com/ismaelmartinn/recurrent",
+  "estado": "EN_DESARROLLO",
+  "categoria": "PROPIO",
+  "destacado": true,
+  "tecnologias": [
+    { "id": 1, "nombre": "React", "slug": "react" },
+    { "id": 2, "nombre": "TypeScript", "slug": "typescript" }
+  ]
+}
+```
+
+</details>
+
+## Seguridad
+
+- **Rutas de escritura protegidas** con una clave en la cabecera `Authorization`. Sin ella, solo se puede leer.
+- **Validación con Zod** de todo lo que entra antes de tocar la base de datos: campos obligatorios, URLs válidas, formato del `slug` y sin tecnologías duplicadas.
+- **Límite de peticiones:** 100 cada 15 minutos en general y 10 cada 15 minutos para escritura.
+- **Cabeceras de seguridad HTTP** con Helmet, y sin la cabecera `X-Powered-By`, para no anunciar que es Express.
+- **Body limitado a 10 KB**, para que nadie pueda saturar la API con peticiones enormes.
+- **CORS restringido** a `ismartin.com` y a los orígenes de desarrollo.
 
 ## Desarrollo local
 
 ### Requisitos
 
-- Node.js
-- pnpm
-- PostgreSQL
+- [Node.js](https://nodejs.org) 22
+- [pnpm](https://pnpm.io)
+- Una base de datos PostgreSQL
+- Una extensión tipo Live Server para el frontend (o cualquier servidor estático)
 
 ### Backend
 
-1. Accede al directorio del backend.
-2. Instala las dependencias con `pnpm install`.
-3. Configura las variables de entorno necesarias en un archivo `.env`, siguiendo el ejemplo proporcionado en el proyecto.
-4. Genera el cliente de Prisma y aplica las migraciones según la configuración del proyecto.
-5. Ejecuta el backend utilizando el script de desarrollo definido en `package.json`.
+```bash
+cd backend
+pnpm install
+```
 
-> No publiques archivos `.env`, credenciales ni claves de autorización.
+Crea un archivo `.env` en `backend/`:
+
+```env
+DATABASE_URL="postgresql://usuario:contraseña@localhost:5432/porfolio"
+API_WRITE_KEY="una-clave-larga-y-aleatoria"
+PORT=3001
+```
+
+> [!IMPORTANT]
+> En local, el frontend busca la API en el puerto `3001`. Si no pones `PORT`, el backend arranca en el `4444` y no se conectarán.
+
+Genera el cliente de Prisma, aplica las migraciones y arranca:
+
+```bash
+pnpm exec prisma generate --config prisma7.config.ts
+pnpm exec prisma migrate dev --config prisma7.config.ts
+pnpm dev
+```
 
 ### Frontend
 
-Consulta la configuración y los archivos del directorio `frontend/` para conocer cómo ejecutar la aplicación localmente.
+Abre `frontend/index.html` con Live Server (sale en `http://127.0.0.1:5500`). Cuando el frontend detecta que está en `localhost` o `127.0.0.1`, usa automáticamente la API local.
 
-## Estado del proyecto
+## Despliegue
 
-**En desarrollo activo.**
+- **Frontend:** cada push a `main` lanza el workflow de GitHub Actions, que publica la carpeta `frontend/` en la rama `gh-pages`. GitHub Pages la sirve en `ismartin.com` (dominio configurado con `CNAME`).
+- **API:** se construye con el `Dockerfile` del backend y corre en un contenedor en mi VPS, detrás de `porfolio-api.ismartin.com`.
 
-El portfolio está desplegado y continúa evolucionando mediante la incorporación de nuevos proyectos, mejoras técnicas y actualizaciones de diseño.
-
-## Sobre mí
-
-Soy estudiante de desarrollo de software interesado en el desarrollo web y en la creación de soluciones tecnológicas.
-
-Actualmente estoy ampliando mis conocimientos en frontend, backend, APIs REST y bases de datos, aplicándolos en proyectos personales y prácticos.
+```bash
+cd backend
+docker build -t porfolio-api .
+docker run -d --env-file .env -e PORT=4444 -p 4444:4444 porfolio-api
+```
 
 ## Contacto
 
-Puedes conocer más sobre mí, consultar mis proyectos y encontrar las diferentes formas de contacto en mi portfolio:
+Soy **Ismael Martín**, estudiante de Desarrollo de Aplicaciones Web y desarrollador full stack.
 
-[ismartin.com](https://ismartin.com/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-ismartin.com-0a0a0a)](https://ismartin.com)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-ismaelmartinn-0A66C2?logo=linkedin&logoColor=white)](https://linkedin.com/in/ismaelmartinn)
+[![GitHub](https://img.shields.io/badge/GitHub-ismaelmartinn-181717?logo=github&logoColor=white)](https://github.com/ismaelmartinn)
